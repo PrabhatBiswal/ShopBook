@@ -8,10 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -40,67 +36,67 @@ private fun TodayContent(
     val visits = day?.visits.orEmpty()
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(vertical = 18.dp)) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(painterResource(R.drawable.ic_shop), null, Modifier.size(18.dp), tint = colors.primary)
-                    Text("ShopBook", color = colors.primary, style = type.labelLarge)
-                }
-                Spacer(Modifier.height(10.dp))
-                Text("Today’s visits", style = type.headlineLarge)
-                val date = SimpleDateFormat("EEEE, d MMMM", LocalConfiguration.current.locales[0])
-                    .format(Date(day?.start ?: System.currentTimeMillis()))
-                Text(date, style = type.bodyMedium, color = colors.onSurfaceVariant)
-                Spacer(Modifier.height(16.dp))
-                val count = when {
-                    day == null -> "…"
-                    visits.size == 1 -> "1 visit logged today"
-                    else -> "${visits.size} visits logged today"
-                }
-                Text(count, style = type.labelLarge)
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    for (status in listOf(SyncStatus.SYNCED, SyncStatus.PENDING, SyncStatus.FAILED)) {
-                        StatusBadge(status, Modifier.weight(1f).fillMaxHeight(), visits.count { it.syncStatus == status })
-                    }
-                }
-            }
-            item { DemoControl(failures, simulate) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        LazyColumn(Modifier.weight(1f).padding(horizontal = 6.dp)) {
+            item { TodayHeader(day) }
             if (day != null && visits.isEmpty()) item {
-                Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(painterResource(R.drawable.ic_shop), null, Modifier.size(36.dp), tint = colors.primary)
-                    Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("No visits yet today", style = type.titleMedium)
                     Text("Log your first visit, even offline.", color = colors.onSurfaceVariant, style = type.bodyMedium)
                 }
             }
             items(visits, key = { it.id }) { VisitCard(it, retry) }
         }
+        DemoControl(failures, simulate)
         PrimaryAction("Log visit", icon = R.drawable.ic_plus, click = log)
     }
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun TodayHeader(day: VisitsViewModel.Day?) {
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
+    val date = SimpleDateFormat("EEE, d MMM", LocalConfiguration.current.locales[0])
+        .format(Date(day?.start ?: System.currentTimeMillis()))
+    val count = when (val size = day?.visits?.size) {
+        null -> "…"
+        1 -> "1 visit"
+        else -> "$size visits"
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.Bottom) {
+        Column(Modifier.padding(bottom = 16.dp).widthIn(max = 230.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Icon(painterResource(R.drawable.ic_shop), null, Modifier.size(28.dp))
+                Text("ShopBook", color = colors.primary, style = type.titleMedium)
+            }
+            Spacer(Modifier.height(18.dp))
+            Text("Today’s visits", style = type.headlineLarge)
+            Spacer(Modifier.height(6.dp))
+            Text("$date  ·  $count", style = type.bodyMedium)
+        }
+        ShopIllustration(Modifier.weight(1f).heightIn(max = 124.dp).aspectRatio(1.59f))
+    }
+    FlowRow(Modifier.fillMaxWidth().padding(vertical = 20.dp),
+        horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (status in listOf(SyncStatus.SYNCED, SyncStatus.PENDING, SyncStatus.FAILED)) {
+            SyncLabel(status, day?.visits.orEmpty().count { it.syncStatus == status })
+        }
+    }
+    HorizontalDivider()
+}
+
+@Composable
 private fun DemoControl(enabled: Boolean, simulate: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().padding(1.dp).drawBehind {
-        val dash = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))
-        drawRoundRect(colors.onSurfaceVariant.copy(alpha = .5f), cornerRadius = CornerRadius(14.dp.toPx()),
-            style = Stroke(width = 1.dp.toPx(), pathEffect = dash))
-    }.toggleable(enabled, role = Role.Switch, onValueChange = simulate).padding(14.dp),
+    Row(Modifier.fillMaxWidth().toggleable(enabled, role = Role.Switch, onValueChange = simulate)
+        .padding(horizontal = 10.dp).heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text("Demo control", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            Text("Simulate upload failures", style = MaterialTheme.typography.labelLarge)
-            Text("Demo only · Visits still save locally", style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant)
-        }
+        Text("Simulate upload failures", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Switch(enabled, null, colors = SwitchDefaults.colors(
+            uncheckedThumbColor = colors.surface,
+            uncheckedTrackColor = colors.onSurfaceVariant,
             uncheckedBorderColor = colors.onSurfaceVariant,
-            uncheckedThumbColor = colors.onSurfaceVariant,
-            uncheckedTrackColor = colors.surface,
             checkedThumbColor = colors.onPrimary,
             checkedTrackColor = colors.primary
         ))

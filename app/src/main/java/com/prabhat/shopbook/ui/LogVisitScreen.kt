@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.prabhat.shopbook.R
 import com.prabhat.shopbook.ui.theme.ShopBookTheme
 
@@ -39,43 +41,45 @@ private fun LogForm(
         unfocusedBorderColor = colors.onSurfaceVariant, disabledTextColor = colors.onSurface,
         disabledLabelColor = colors.onSurfaceVariant
     )
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(back, Modifier.size(48.dp), enabled = enabled) {
-                Icon(painterResource(R.drawable.ic_back), "Today’s visits")
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.Top) {
+                IconButton(back, Modifier.size(48.dp), enabled = enabled) {
+                    Icon(painterResource(R.drawable.ic_back), "Today’s visits")
+                }
+                Text("Log visit", Modifier.padding(top = 9.dp), style = MaterialTheme.typography.headlineLarge)
+                ShopIllustration(Modifier.weight(1f).height(82.dp))
             }
-            Text("Log visit", style = MaterialTheme.typography.headlineLarge)
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), enabled = enabled,
-                label = { Text("Shop name *") }, singleLine = true,
-                shape = RoundedCornerShape(12.dp), colors = fields)
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Outcome *", style = MaterialTheme.typography.labelLarge)
-                outcomes.chunked(2).forEach { pair ->
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        pair.forEach { option ->
-                            OutcomeTile(option, outcome == option, enabled, Modifier.weight(1f).fillMaxHeight()) {
-                                outcome = option
+            Column(Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(28.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Shop name", style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().semantics { contentDescription = "Shop name *" }, enabled = enabled,
+                        singleLine = true, shape = RoundedCornerShape(10.dp), colors = fields)
+                }
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Outcome", style = MaterialTheme.typography.titleMedium)
+                    outcomes.chunked(2).forEach { pair ->
+                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            pair.forEach { option ->
+                                OutcomeTile(option, outcome == option, enabled, Modifier.weight(1f).fillMaxHeight()) {
+                                    outcome = option
+                                }
                             }
                         }
                     }
                 }
-            }
-            OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), enabled = enabled,
-                label = { Text("Note (optional)") }, minLines = 3,
-                shape = RoundedCornerShape(12.dp), colors = fields)
-            Surface(shape = RoundedCornerShape(12.dp), color = colors.primaryContainer,
-                contentColor = colors.onPrimaryContainer) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(painterResource(R.drawable.ic_phone), null, Modifier.size(20.dp))
-                    Text("Visits save on this device, even when you’re offline. They sync when you’re online.",
-                        style = MaterialTheme.typography.bodyMedium)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Note (optional)", style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth().semantics { contentDescription = "Note (optional)" }, enabled = enabled,
+                        minLines = 3, shape = RoundedCornerShape(10.dp), colors = fields)
                 }
             }
         }
-        error?.let { Text(it, color = colors.error, style = MaterialTheme.typography.bodyMedium) }
+        Text(error ?: "Saved on your phone first. Syncs when online.",
+            Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
+            color = if (error == null) colors.onSurfaceVariant else colors.error,
+            style = MaterialTheme.typography.bodyMedium)
         PrimaryAction(if (enabled) "Save visit" else "Saving…", enabled) { save(name, outcome, note) }
     }
 }

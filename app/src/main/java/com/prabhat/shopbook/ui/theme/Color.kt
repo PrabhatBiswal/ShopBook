@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import com.prabhat.shopbook.data.SyncStatus
 
 internal val Light = lightColorScheme(
-    background = Color(0xFFF3F5F8), surface = Color.White,
+    background = Color.White, surface = Color.White,
     outline = Color(0xFFDDE2EA), outlineVariant = Color(0xFFDDE2EA),
     onSurface = Color(0xFF0F1720), onBackground = Color(0xFF0F1720),
     onSurfaceVariant = Color(0xFF56606E), surfaceContainerHighest = Color(0xFFDDE2EA),
@@ -17,7 +17,7 @@ internal val Light = lightColorScheme(
 )
 
 internal val Dark = darkColorScheme(
-    background = Color(0xFF0D1117), surface = Color(0xFF161B23),
+    background = Color(0xFF10141B), surface = Color(0xFF10141B),
     outline = Color(0xFF2A313C), outlineVariant = Color(0xFF2A313C),
     onSurface = Color(0xFFEEF2F7), onBackground = Color(0xFFEEF2F7),
     onSurfaceVariant = Color(0xFFA4AFBD), surfaceContainerHighest = Color(0xFF2A313C),
