@@ -1,6 +1,8 @@
 package com.prabhat.shopbook.ui
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.selection.toggleable
@@ -9,7 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,7 +72,14 @@ private fun TodayHeader(day: VisitsViewModel.Day?) {
     Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.padding(bottom = 16.dp).widthIn(max = 230.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Icon(painterResource(R.drawable.ic_shop), null, Modifier.size(28.dp))
+                Box(Modifier.size(30.dp).background(colorResource(R.color.launcher_blue), RoundedCornerShape(8.dp))) {
+                    Icon(
+                        painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().scale(1.55f),
+                        tint = Color.White
+                    )
+                }
                 Text("ShopBook", color = colors.primary, style = type.titleMedium)
             }
             Spacer(Modifier.height(18.dp))

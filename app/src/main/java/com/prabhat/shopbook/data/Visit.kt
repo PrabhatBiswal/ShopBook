@@ -25,6 +25,9 @@ interface SyncStore {
 
 @Dao
 interface VisitDao : SyncStore {
+    @Query("SELECT EXISTS(SELECT 1 FROM visits WHERE syncStatus != 'SYNCED')")
+    suspend fun hasOutstanding(): Boolean
+
     @Insert
     suspend fun insert(visit: Visit)
 

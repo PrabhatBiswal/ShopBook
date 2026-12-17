@@ -14,7 +14,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
 }
 
 class SyncScheduler(private val context: Context) {
-    suspend fun request(policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) =
+    suspend fun request(policy: ExistingWorkPolicy) =
         withContext(Dispatchers.IO) {
             try {
                 val job = OneTimeWorkRequestBuilder<SyncWorker>()

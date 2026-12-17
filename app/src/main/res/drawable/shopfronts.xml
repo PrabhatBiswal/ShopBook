@@ -1,5 +1,5 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="230dp" android:height="145dp"
+    android:width="200dp" android:height="126dp"
     android:viewportWidth="230" android:viewportHeight="145">
     <!-- Ground and the tree behind the last awning. -->
     <path android:strokeColor="#000000" android:strokeWidth="1.2" android:strokeLineCap="round"

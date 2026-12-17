@@ -17,7 +17,16 @@ class VisitsViewModel(private val app: ShopBookApplication) : ViewModel() {
     var error by mutableStateOf<String?>(null)
     var failures by mutableStateOf(app.simulateFailure)
         private set
-    val messages = Channel<String>(Channel.BUFFERED)
+    data class Notice(val text: String, val canRetry: Boolean = false)
+    val messages = Channel<Notice>(Channel.BUFFERED)
+
+    fun reconcile() {
+        viewModelScope.launch {
+            if (!repository.reconcile()) messages.send(scheduleError)
+        }
+    }
+
+    private val scheduleError = Notice("Couldn’t schedule sync. Visits are saved locally.", canRetry = true)
 
     data class Day(val start: Long, val visits: List<Visit>)
 
@@ -50,7 +59,7 @@ class VisitsViewModel(private val app: ShopBookApplication) : ViewModel() {
             try {
                 val scheduled = repository.save(Visit(name.trim(), outcome, note.trim()))
                 editing = false
-                messages.send(if (scheduled) "Visit saved on this device" else "Visit saved. Reopen ShopBook to schedule sync.")
+                messages.send(if (scheduled) Notice("Visit saved on this device") else scheduleError)
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) {
@@ -69,7 +78,7 @@ class VisitsViewModel(private val app: ShopBookApplication) : ViewModel() {
 
     fun retry() {
         viewModelScope.launch {
-            messages.send(if (repository.retry()) "Sync requested for unsynced visits" else "Couldn’t schedule sync. Try again.")
+            messages.send(if (repository.retry()) Notice("Sync requested for unsynced visits") else scheduleError)
         }
     }
 }

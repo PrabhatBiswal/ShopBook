@@ -45,6 +45,20 @@ class SyncManagerTest {
         assertEquals(1, rows.getValue("a").retryCount)
     }
 
+    @Test fun repeatedFailures_incrementCountWithoutChangingIdentity() = runTest {
+        add()
+        failures.add("a")
+        repeat(3) { attempt ->
+            assertTrue(manager.sync())
+            assertEquals(attempt + 1, rows.getValue("a").retryCount)
+        }
+        failures.clear()
+        assertFalse(manager.sync())
+        assertEquals(List(4) { "a" }, calls)
+        assertEquals(3, rows.getValue("a").retryCount)
+        assertEquals(SYNCED, rows.getValue("a").syncStatus)
+    }
+
     @Test fun retryAfterFailure_marksVisitSynced() = runTest {
         add()
         failures.add("a")
